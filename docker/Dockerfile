@@ -15,12 +15,21 @@ RUN git init \
     && git checkout --detach FETCH_HEAD
 
 # CFLAGS set so configure does not add -march=native (that binary only
-# runs on the build CPU). aarch64 still gets armv8-a+crypto from configure.
+# runs on the build CPU).
 ENV CFLAGS="-O2" CXXFLAGS="-O2"
+# Build for ANY CPU. CKPool's configure picks SHA-NI / AVX2 / AVX / SSE4 (x86) or ARMv8 crypto (arm64) from the
+# BUILD machine's /proc/cpuinfo, so the image built on GitHub (SHA-NI) died with "illegal instruction" (exit 132)
+# on CPUs without it, e.g. a Xeon E5 or a Raspberry Pi 4. Blank the detection: plain C sha256 everywhere, which is
+# plenty at home share rates. The check after make fails the build if SHA instructions still got in.
+RUN sed -i -e 's#cpuinfo=$(cat /proc/cpuinfo 2>/dev/null)#cpuinfo=""#' \
+           -e 's#CFLAGS="$CFLAGS -march=armv8-a+crypto"#:#' \
+           -e 's#sha2=`cat /proc/cpuinfo | grep -o -m 1 sha2`#sha2=#' configure.ac \
+    && ! grep -n -E 'cat /proc/cpuinfo|armv8-a\+crypto' configure.ac
 COPY docker/patches/zmq-no-quit.patch /tmp/zmq-no-quit.patch
 RUN patch -p1 < /tmp/zmq-no-quit.patch \
     && ./autogen.sh && ./configure --disable-sv2 && make -j"$(nproc)" \
-    && test -x src/ckpool
+    && test -x src/ckpool \
+    && ! objdump -d src/ckpool | grep -q -E 'sha256rnds2|sha256h|sha256su'
 
 FROM debian:bookworm-slim
 

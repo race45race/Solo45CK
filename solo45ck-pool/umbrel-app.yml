@@ -2,7 +2,7 @@ manifestVersion: 1
 id: solo45ck-pool
 category: bitcoin
 name: Solo45CK
-version: "0.1.2"
+version: "0.1.3"
 tagline: Solo mine on your node, with CKPool's numbers
 description: >-
   Solo45CK runs a local solo miner on your Umbrel Bitcoin node. It does not
@@ -21,8 +21,8 @@ description: >-
 
   Nothing leaves your Umbrel except the block your own node relays.
 releaseNotes: >-
-  The app stays on your Umbrel node. It does not connect to solo.ckpool.org.
-  The dashboard stays up if the miner process restarts.
+  Fixes CKPool stopping right after it starts on many CPUs (Intel Xeon E5, Raspberry Pi 4 and others without
+  the SHA instructions the build machine had). It now runs on any 64-bit Intel, AMD or ARM processor.
 developer: race45race
 website: https://github.com/race45race/Solo45CK
 dependencies:
