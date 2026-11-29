@@ -1,0 +1,32 @@
+manifestVersion: 1
+id: solo45ck-pool
+category: bitcoin
+name: Solo45CK
+version: "0.1.0"
+tagline: Solo mine on your node, with CKPool's numbers
+description: >-
+  Solo45CK runs CKPool in solo mode on your Umbrel Bitcoin node. A block you
+  find is paid in full to the Bitcoin address in the miner username. There is
+  no pool fee. The dashboard shows the same figures solo.ckpool.org publishes
+  for a miner: 1 minute, 5 minute, 1 hour, 1 day and 7 day hashrate, workers,
+  shares, best share and best ever.
+
+
+  Point a miner at this machine, port 3333. Username is your Bitcoin address,
+  optionally with a worker name after a dot (address.s21). Password can be
+  anything. Stratum V1 with version rolling, so Braiins OS and Bitaxe both
+  work. CKPool submits a found block to your node and keeps the block hex if
+  the node does not answer.
+
+
+  This is not solo.ckpool.org. Nothing leaves your Umbrel except the block
+  your own node relays.
+developer: race45race
+website: https://github.com/race45race/Solo45CK
+dependencies:
+  - bitcoin
+repo: https://github.com/race45race/Solo45CK
+support: https://github.com/race45race/Solo45CK/issues
+port: 8080
+path: ""
+defaultPassword: ""

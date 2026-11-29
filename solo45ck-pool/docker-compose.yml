@@ -1,0 +1,33 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      # <app-id>_<service>_1
+      APP_HOST: solo45ck-pool_app_1
+      APP_PORT: 8080
+
+  app:
+    image: ghcr.io/race45race/solo45ck:0.1.0
+    restart: on-failure
+    stop_grace_period: 30s
+    init: true
+    ports:
+      # Classic CKPool port. Do not move this above 4000: CKPool treats
+      # those ports as high-diff and a Bitaxe will not be able to share.
+      - "3333:3333/tcp"
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+    environment:
+      BITCOIN_RPC_HOST: ${APP_BITCOIN_NODE_IP}
+      BITCOIN_RPC_PORT: ${APP_BITCOIN_RPC_PORT:-8332}
+      BITCOIN_RPC_USER: ${APP_BITCOIN_RPC_USER}
+      BITCOIN_RPC_PASS: ${APP_BITCOIN_RPC_PASS}
+      BITCOIN_ZMQ_PORT: ${APP_BITCOIN_ZMQ_HASHBLOCK_PORT:-28332}
+      DEVICE_DOMAIN_NAME: ${DEVICE_DOMAIN_NAME:-umbrel.local}
+      STRATUM_PORT: "3333"
+      MIN_DIFF: "512"
+      START_DIFF: "2048"
+      MAX_DIFF: "0"
+      POOL_SIG: "/Solo45CK/"
+      DONATION: "0"
