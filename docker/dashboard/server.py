@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 LOG_DIR = os.environ.get("LOG_DIR", "/data/logs")
 BOOT = os.environ.get("BOOT_FILE", "/data/boot.json")
 PORT = int(os.environ.get("DASHBOARD_PORT", "8080"))
-STRATUM_PORT = os.environ.get("STRATUM_PORT", "3333")
+STRATUM_PORT = os.environ.get("STRATUM_PORT", "3345")
 HOST_NAME = os.environ.get("DEVICE_DOMAIN_NAME", "umbrel.local")
 POOL_SIG = os.environ.get("POOL_SIG", "/Solo45CK/")
 DONATION = os.environ.get("DONATION", "0")
@@ -258,7 +258,7 @@ PAGE = r"""<!DOCTYPE html>
       <div class="v" id="url">—</div>
       <button class="copy" id="copy">Copy URL</button>
     </div>
-    <div><div class="k">Port</div><div class="v" id="port">3333</div></div>
+    <div><div class="k">Port</div><div class="v" id="port">3345</div></div>
     <div><div class="k">Username</div><div class="v">yourAddress.worker</div></div>
     <div><div class="k">Password</div><div class="v">x</div></div>
   </section>
@@ -346,7 +346,7 @@ async function tick() {
   $("dot").className = "dot " + (alive ? "on" : (data.boot && data.boot.phase === "waiting-for-node" ? "wait" : "off"));
   $("live").textContent = alive ? "ckpool live" : ((data.boot && data.boot.detail) || "ckpool not reporting");
   const host = data.host || location.hostname;
-  const port = data.stratum_port || 3333;
+  const port = data.stratum_port || 3345;
   $("url").textContent = "stratum+tcp://" + host + ":" + port;
   $("port").textContent = port;
   $("h1").innerHTML = esc(pool.hashrate1m || "0") + "<small>H/s</small>";

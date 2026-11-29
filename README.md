@@ -4,7 +4,7 @@ Solo mining on your own Umbrel Bitcoin node, using [CKPool](https://github.com/c
 
 A block your miner finds is paid to the Bitcoin address in the miner username. The configured donation is **0**. This is not solo.ckpool.org, and it does not charge that service's 2% fee. Work stays on your node.
 
-CKPool is started with `-B` (solo mode). Stratum is V1 on port **3333**, with version rolling mask `1fffe000` (Braiins OS and Bitaxe). New blocks come from your node's ZMQ hashblock signal, and CKPool falls back to `getblocktemplate` polling if ZMQ is quiet. A found block is submitted by CKPool; it retries while the node is down and keeps `block-<height>-<hash>.hex` under the app data.
+CKPool is started with `-B` (solo mode). Stratum is V1 on port **3345**, with version rolling mask `1fffe000` (Braiins OS and Bitaxe). New blocks come from your node's ZMQ hashblock signal, and CKPool falls back to `getblocktemplate` polling if ZMQ is quiet. A found block is submitted by CKPool; it retries while the node is down and keeps `block-<height>-<hash>.hex` under the app data.
 
 Pinned CKPool commit: `bb7991c6c0a6dd4862f6ca1109586a6778899ce5` (unmodified, GPLv3, Con Kolivas).
 
@@ -18,15 +18,13 @@ Pinned CKPool commit: `bb7991c6c0a6dd4862f6ca1109586a6778899ce5` (unmodified, GP
 
 | | |
 |---|---|
-| URL | `stratum+tcp://umbrel.local:3333` |
+| URL | `stratum+tcp://umbrel.local:3345` |
 | Username | `yourBitcoinAddress.workerName` |
 | Password | `x` |
 
 The address is checked with your node. `bc1…`, `3…` and `1…` all work. The part after the dot is only the worker name.
 
-Do not move the stratum port above 4000. CKPool treats those ports as high-diff (about difficulty 1,000,000) and a Bitaxe will never land a share.
-
-Port 3333 has to be free. Solo45 Core's own stratum port is 3346, so the two can run at the same time. Only point each miner at one of them.
+Port 3345 is used so it does not collide with Solo45 on 3333. Do not move the stratum port above 4000. CKPool treats those ports as high-diff (about difficulty 1,000,000) and a Bitaxe will never land a share. Only point each miner at one of the two apps.
 
 ## What the dashboard is reading
 

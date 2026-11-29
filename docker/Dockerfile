@@ -31,5 +31,5 @@ COPY docker/entrypoint.sh /entrypoint.sh
 COPY docker/dashboard/server.py /opt/solo45ck/server.py
 RUN chmod 0755 /entrypoint.sh /usr/local/bin/ckpool
 
-EXPOSE 3333 8080
+EXPOSE 3345 8080
 ENTRYPOINT ["/entrypoint.sh"]

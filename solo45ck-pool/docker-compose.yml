@@ -13,9 +13,9 @@ services:
     stop_grace_period: 30s
     init: true
     ports:
-      # Classic CKPool port. Do not move this above 4000: CKPool treats
-      # those ports as high-diff and a Bitaxe will not be able to share.
-      - "3333:3333/tcp"
+      # 3345 leaves 3333 for Solo45. Do not move this above 4000:
+      # CKPool treats those ports as high-diff and a Bitaxe will not share.
+      - "3345:3345/tcp"
     volumes:
       - ${APP_DATA_DIR}/data:/data
     environment:
@@ -25,7 +25,7 @@ services:
       BITCOIN_RPC_PASS: ${APP_BITCOIN_RPC_PASS}
       BITCOIN_ZMQ_PORT: ${APP_BITCOIN_ZMQ_HASHBLOCK_PORT:-28332}
       DEVICE_DOMAIN_NAME: ${DEVICE_DOMAIN_NAME:-umbrel.local}
-      STRATUM_PORT: "3333"
+      STRATUM_PORT: "3345"
       MIN_DIFF: "512"
       START_DIFF: "2048"
       MAX_DIFF: "0"

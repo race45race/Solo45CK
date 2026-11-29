@@ -2,7 +2,7 @@ manifestVersion: 1
 id: solo45ck-pool
 category: bitcoin
 name: Solo45CK
-version: "0.1.0"
+version: "0.1.1"
 tagline: Solo mine on your node, with CKPool's numbers
 description: >-
   Solo45CK runs CKPool in solo mode on your Umbrel Bitcoin node. A block you
@@ -12,7 +12,7 @@ description: >-
   shares, best share and best ever.
 
 
-  Point a miner at this machine, port 3333. Username is your Bitcoin address,
+  Point a miner at this machine, port 3345. Username is your Bitcoin address,
   optionally with a worker name after a dot (address.s21). Password can be
   anything. Stratum V1 with version rolling, so Braiins OS and Bitaxe both
   work. CKPool submits a found block to your node and keeps the block hex if
