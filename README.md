@@ -1,16 +1,16 @@
 # Solo45CK
 
-Solo mining on your own Umbrel Bitcoin node, using [CKPool](https://github.com/ckolivas/ckpool) (the engine behind [solo.ckpool.org](https://solo.ckpool.org)) and a dashboard that reads the same figures that site publishes.
+Solo mining on your own Umbrel Bitcoin node. The app runs [CKPool](https://github.com/ckolivas/ckpool) **on your Umbrel**, in solo mode, against your node. It does not connect to [solo.ckpool.org](https://solo.ckpool.org) or any other pool. That site is only the public pool that uses the same program.
 
-A block your miner finds is paid to the Bitcoin address in the miner username. The configured donation is **0**. This is not solo.ckpool.org, and it does not charge that service's 2% fee. Work stays on your node.
+A block your miner finds is paid to the Bitcoin address in the miner username. The configured donation is **0**. Work and shares stay on your machine. The only thing that leaves Umbrel is a block your own node relays.
 
 CKPool is started with `-B` (solo mode). Stratum is V1 on port **3345**, with version rolling mask `1fffe000` (Braiins OS and Bitaxe). New blocks come from your node's ZMQ hashblock signal, and CKPool falls back to `getblocktemplate` polling if ZMQ is quiet. A found block is submitted by CKPool; it retries while the node is down and keeps `block-<height>-<hash>.hex` under the app data.
 
-Pinned CKPool commit: `bb7991c6c0a6dd4862f6ca1109586a6778899ce5` (unmodified, GPLv3, Con Kolivas).
+Pinned CKPool commit: `bb7991c6c0a6dd4862f6ca1109586a6778899ce5` (GPLv3, Con Kolivas). The only change is that a failed ZMQ connection is retried instead of exiting. New work still comes from your node over `getblocktemplate` while ZMQ is down.
 
 ## Try it on Umbrel
 
-1. Wait until the **image** workflow on this repo is green. That publishes `ghcr.io/race45race/solo45ck:0.1.0` for amd64 and arm64.
+1. Wait until the **image** workflow on this repo is green. That publishes `ghcr.io/race45race/solo45ck:0.1.2` for amd64 and arm64.
 2. If Umbrel cannot pull the image, open this repo's **Packages**, open `solo45ck`, and set the package visibility to public. The workflow tries to do that itself.
 3. On Umbrel: **App Store → Community App Stores → Add**. Paste `https://github.com/race45race/Solo45CK`.
 4. Install **Solo45CK**. The Bitcoin app has to be installed. The node has to be synced before shares mean anything.
@@ -28,7 +28,7 @@ Port 3345 is used so it does not collide with Solo45 on 3333. Do not move the st
 
 ## What the dashboard is reading
 
-CKPool writes one JSON file per address in `logs/users/`, the same fields as `https://solo.ckpool.org/users/<address>`:
+CKPool writes one JSON file per address in `logs/users/`. The dashboard reads those local files. It does not fetch them from the internet.
 
 - `hashrate1m`, `hashrate5m`, `hashrate1hr`, `hashrate1d`, `hashrate7d`
 - `workers`, `shares`, `bestshare`, `bestever`, `lastshare`

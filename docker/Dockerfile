@@ -4,7 +4,7 @@ FROM debian:bookworm-slim AS build
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates git build-essential autoconf automake libtool \
-        pkg-config yasm g++ libzmq3-dev \
+        pkg-config yasm g++ libzmq3-dev patch \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
@@ -17,13 +17,15 @@ RUN git init \
 # CFLAGS set so configure does not add -march=native (that binary only
 # runs on the build CPU). aarch64 still gets armv8-a+crypto from configure.
 ENV CFLAGS="-O2" CXXFLAGS="-O2"
-RUN ./autogen.sh && ./configure --disable-sv2 && make -j"$(nproc)" \
+COPY docker/patches/zmq-no-quit.patch /tmp/zmq-no-quit.patch
+RUN patch -p1 < /tmp/zmq-no-quit.patch \
+    && ./autogen.sh && ./configure --disable-sv2 && make -j"$(nproc)" \
     && test -x src/ckpool
 
 FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates libzmq5 python3 \
+        ca-certificates libzmq5 libstdc++6 python3 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /src/src/ckpool /usr/local/bin/ckpool

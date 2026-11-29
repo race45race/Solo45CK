@@ -1,0 +1,36 @@
+--- a/src/stratifier.c
++++ b/src/stratifier.c
+@@ -10727,15 +10727,26 @@ static void *zmqnotify(void __maybe_unused *arg)
+ 	rename_proc("zmqnotify");
+ 
+ 	context = zmq_ctx_new();
+ 	notify = zmq_socket(context, ZMQ_SUB);
+-	if (!notify)
+-		quit(1, "zmq_socket failed with errno %d", errno);
++	if (!notify) {
++		LOGERR("zmq_socket failed errno %d. ZMQ off, blockpoll still runs.", errno);
++		return NULL;
++	}
+ 	rc = zmq_setsockopt(notify, ZMQ_SUBSCRIBE, "hashblock", 0);
+-	if (rc < 0)
+-		quit(1, "zmq_setsockopt failed with errno %d", errno);
+-	rc = zmq_connect(notify, ckpool.zmqblock);
+-	if (rc < 0)
+-		quit(1, "zmq_connect failed with errno %d", errno);
++	if (rc < 0) {
++		LOGERR("zmq_setsockopt failed errno %d. ZMQ off, blockpoll still runs.", errno);
++		return NULL;
++	}
++	/* A dead ZMQ socket must not take the pool down. blockpoll still
++	 * feeds new work, and zmq_connect is retried until it is accepted. */
++	while (42) {
++		rc = zmq_connect(notify, ckpool.zmqblock);
++		if (!rc)
++			break;
++		LOGWARNING("zmq_connect %s failed errno %d. Retrying. blockpoll still runs.",
++			   ckpool.zmqblock, errno);
++		sleep(5);
++	}
+ 	LOGNOTICE("ZMQ connected to %s", ckpool.zmqblock);
+ 
+ 	while (42) {

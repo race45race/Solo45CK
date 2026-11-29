@@ -4,8 +4,12 @@
 set -eu
 
 mkdir -p /data/logs
+# The dashboard is not a child of CKPool. If CKPool exits, the page stays up
+# and shows why, instead of the browser reporting it unreachable.
 python3 /opt/solo45ck/server.py &
+dash=$!
 
+set +e
 python3 - << 'PY'
 import json, os, time, urllib.request, base64
 
@@ -62,7 +66,7 @@ while True:
         if payload.get("error"):
             raise RuntimeError(payload["error"])
         height = payload.get("result")
-        write_boot("starting-ckpool", "node is at block %s" % height)
+        write_boot("starting-ckpool", "Node is at block %s. Starting CKPool." % height)
         break
     except Exception as exc:
         now = time.time()
@@ -108,5 +112,35 @@ with open(tmp, "w") as f:
 os.replace(tmp, path)
 print("wrote %s, starting ckpool -B" % path, flush=True)
 PY
+conf_ok=$?
+set -e
+if [ "$conf_ok" -ne 0 ]; then
+    # Settings are missing. Leave the dashboard up so the page can say why.
+    wait "$dash"
+    exit "$conf_ok"
+fi
 
-exec /usr/local/bin/ckpool -B -c /data/ckpool.conf
+# A stop from Umbrel should stop CKPool and the dashboard, not leave them behind.
+trap 'if [ -n "${ckpid:-}" ]; then kill "$ckpid" 2>/dev/null || true; fi; kill "$dash" 2>/dev/null || true; exit 0' TERM INT
+ckpid=""
+
+while true; do
+    if [ -f /data/logs/ckpool.console ]; then
+        size=$(wc -c < /data/logs/ckpool.console || echo 0)
+        if [ "$size" -gt 1000000 ]; then
+            tail -c 200000 /data/logs/ckpool.console > /data/logs/ckpool.console.trim || true
+            mv /data/logs/ckpool.console.trim /data/logs/ckpool.console
+        fi
+    fi
+    echo "---- starting ckpool -B $(date -u +%Y-%m-%dT%H:%M:%SZ) ----" >> /data/logs/ckpool.console
+    set +e
+    /usr/local/bin/ckpool -B -c /data/ckpool.conf >/dev/null 2>> /data/logs/ckpool.console &
+    ckpid=$!
+    wait "$ckpid"
+    code=$?
+    set -e
+    ckpid=""
+    echo "---- ckpool exited $code ----" >> /data/logs/ckpool.console
+    python3 -c 'import json,time,sys; json.dump({"phase":"error","detail":"CKPool exited (%s). Trying again in 5 seconds."%sys.argv[1],"at":time.time()}, open("/data/boot.json","w"))' "$code" || true
+    sleep 5
+done

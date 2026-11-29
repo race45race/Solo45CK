@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Solo45CK dashboard. Reads the files CKPool already writes, the same
-shape solo.ckpool.org serves at /users/<address>, and the node's height.
-It never submits shares or blocks."""
+"""Solo45CK dashboard. Reads the files the local CKPool process writes and
+the Umbrel node's height. It never talks to solo.ckpool.org, and it never
+submits shares or blocks."""
 
 import json
 import os
+import signal
+import threading
 import time
 import urllib.request
 import base64
@@ -152,18 +154,57 @@ def node_height():
     }, None
 
 
+_NODE = {"info": None, "error": "not checked yet"}
+_NODE_LOCK = threading.Lock()
+
+
+def node_loop():
+    """RPC stays off the request path. A slow node must not hang the page."""
+    while True:
+        info, err = node_height()
+        with _NODE_LOCK:
+            _NODE["info"] = info
+            _NODE["error"] = err
+        time.sleep(8)
+
+
+def cached_node():
+    with _NODE_LOCK:
+        return _NODE["info"], _NODE["error"]
+
+
+def tail_text(path, lines=30, max_bytes=12000):
+    try:
+        size = os.path.getsize(path)
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            if size > max_bytes:
+                f.seek(size - max_bytes)
+                f.readline()
+            data = f.read().splitlines()
+        return "\n".join(data[-lines:])
+    except OSError:
+        return ""
+
+
 def snapshot():
     pool, age = pool_status()
-    height, node_err = node_height()
+    height, node_err = cached_node()
     found, saved = blocks()
     boot = read_json(BOOT) or {}
+    alive = age is not None and age < 150
+    console = ""
+    if not alive:
+        console = "\n".join(part for part in (
+            tail_text(os.path.join(LOG_DIR, "ckpool.console")),
+            tail_text(os.path.join(LOG_DIR, "ckpool.log"), lines=15),
+        ) if part)
     return {
         "now": time.time(),
         "host": HOST_NAME,
         "stratum_port": int(STRATUM_PORT) if str(STRATUM_PORT).isdigit() else STRATUM_PORT,
         "fee_percent": DONATION,
         "coinbase_tag": POOL_SIG,
-        "ckpool_alive": age is not None and age < 150,
+        "ckpool_alive": alive,
         "status_age_s": age,
         "boot": boot,
         "pool": pool,
@@ -172,6 +213,7 @@ def snapshot():
         "saved_blocks": saved,
         "node": height,
         "node_error": node_err,
+        "console": console,
         "engine": "ckpool bb7991c (solo, -B)",
     }
 
@@ -232,6 +274,12 @@ PAGE = r"""<!DOCTYPE html>
   tr.idle td { color: var(--dim); }
   h2 { font-size: 15px; margin: 22px 0 8px; font-weight: 650; }
   .note { color: var(--muted); font-size: 13px; }
+  pre.console {
+    display: none; white-space: pre-wrap; word-break: break-word;
+    background: #141814; border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px 12px; color: var(--muted); font: 12px/1.4 ui-monospace, Menlo, monospace;
+    max-height: 180px; overflow: auto; margin: 8px 0 0;
+  }
   .warn { color: var(--gold); }
   .bad { color: var(--red); }
   ul.blocks { list-style: none; padding: 0; margin: 8px 0 0; }
@@ -247,7 +295,7 @@ PAGE = r"""<!DOCTYPE html>
 <header>
   <div>
     <h1>Solo<span>45</span>CK</h1>
-    <div class="sub">Your node. CKPool solo. The block pays the address in the username.</div>
+    <div class="sub">Your Umbrel node. Solo mining. The block pays the address in the username.</div>
   </div>
   <div class="live"><span id="dot" class="dot"></span><span id="live">loading</span></div>
 </header>
@@ -263,6 +311,7 @@ PAGE = r"""<!DOCTYPE html>
     <div><div class="k">Password</div><div class="v">x</div></div>
   </section>
   <p class="note" id="boot"></p>
+  <pre class="console" id="console"></pre>
 
   <section class="hero">
     <div class="card">
@@ -334,10 +383,12 @@ function esc(s) {
 async function tick() {
   let data;
   try {
-    const res = await fetch("/api/status", { cache: "no-store" });
+    const res = await fetch(new URL("api/status", location.href), { cache: "no-store", credentials: "same-origin" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
     data = await res.json();
   } catch (err) {
-    $("live").textContent = "dashboard unreachable";
+    const seen = $("height").textContent && $("height").textContent !== "—";
+    $("live").textContent = seen ? "status not updating" : "dashboard unreachable";
     $("dot").className = "dot off";
     return;
   }
@@ -371,6 +422,9 @@ async function tick() {
   const boot = data.boot || {};
   $("boot").textContent = boot.detail && !alive ? boot.detail : "";
   $("boot").className = boot.phase === "error" ? "note bad" : "note warn";
+  const consoleText = data.console || "";
+  $("console").textContent = consoleText;
+  $("console").style.display = consoleText ? "block" : "none";
 
   const rows = [];
   for (const user of data.users || []) {
@@ -404,7 +458,7 @@ async function tick() {
   for (const b of data.blocks || []) lines.push(`<li>${esc(b)}</li>`);
   for (const name of data.saved_blocks || []) lines.push(`<li>saved ${esc(name)}</li>`);
   $("blocks").innerHTML = lines.join("") || "<li>None yet.</li>";
-  $("foot").textContent = (data.engine || "") + " · fee " + (data.fee_percent || "0") + "% · coinbase " + (data.coinbase_tag || "") + " · not solo.ckpool.org";
+  $("foot").textContent = "your Umbrel node · fee " + (data.fee_percent || "0") + "% · coinbase " + (data.coinbase_tag || "") + " · not connected to solo.ckpool.org";
 }
 
 $("copy").onclick = async () => {
@@ -436,6 +490,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
+        try:
+            self._route()
+        except Exception as exc:
+            try:
+                self._send(500, json.dumps({"error": str(exc)}), "application/json")
+            except Exception:
+                pass
+
+    def _route(self):
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html"):
             self._send(200, PAGE, "text/html; charset=utf-8")
@@ -450,6 +513,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    threading.Thread(target=node_loop, daemon=True).start()
     httpd = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     print("dashboard on :%s" % PORT, flush=True)
     httpd.serve_forever()
