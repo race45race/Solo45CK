@@ -20,6 +20,9 @@ description: >-
 
 
   Nothing leaves your Umbrel except the block your own node relays.
+releaseNotes: >-
+  The app stays on your Umbrel node. It does not connect to solo.ckpool.org.
+  The dashboard stays up if the miner process restarts.
 developer: race45race
 website: https://github.com/race45race/Solo45CK
 dependencies:

@@ -22,6 +22,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: App version
+        id: app
+        run: |
+          ver=$(awk '/^version:/ {gsub(/"/,"",$2); print $2; exit}' solo45ck-pool/umbrel-app.yml)
+          test -n "$ver"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "Publishing ghcr.io/${{ github.repository_owner }}/solo45ck:$ver"
       - uses: docker/build-push-action@v6
         with:
           context: .
@@ -29,8 +36,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ghcr.io/race45race/solo45ck:0.1.0
-            ghcr.io/race45race/solo45ck:latest
+            ghcr.io/${{ github.repository_owner }}/solo45ck:${{ steps.app.outputs.version }}
+            ghcr.io/${{ github.repository_owner }}/solo45ck:latest
       - name: Make the package public so Umbrel can pull it
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

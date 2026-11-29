@@ -9,7 +9,7 @@ services:
 
   app:
     image: ghcr.io/race45race/solo45ck:0.1.2
-    restart: unless-stopped
+    restart: on-failure
     stop_grace_period: 30s
     init: true
     ports:
