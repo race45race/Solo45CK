@@ -2,7 +2,7 @@ manifestVersion: 1
 id: solo45ck-pool
 category: bitcoin
 name: Solo45CK
-version: "0.1.6"
+version: "0.1.7"
 tagline: Solo mine on your node, with CKPool's numbers
 icon: https://raw.githubusercontent.com/race45race/Solo45CK/main/solo45ck-pool/icon.svg
 description: >-
@@ -22,11 +22,9 @@ description: >-
 
   Nothing leaves your Umbrel except the block your own node relays.
 releaseNotes: >-
-  Makes sure the new CKPool from 0.1.5 is installed: an update to 0.1.5 in its first minute could keep the old
-  image. CKPool updated to commit e5f81d8 (Con Kolivas' fixes of 2 December 2026). For solo mining: a login sent
-  right after subscribing waits instead of failing, a miner that disappears is dropped after 2 minutes instead
-  of about 16, extreme difficulty values can no longer crash the pool, and polling no longer sends the same
-  new block twice. Still runs on any 64-bit Intel, AMD or ARM processor. Settings and data are unchanged.
+  The app's Troubleshoot log in umbrelOS now shows CKPool's log: start-up, the node and ZMQ connections,
+  new blocks, miners joining and leaving, and any warnings. CKPool itself is unchanged from 0.1.6 (commit
+  e5f81d8). Settings and data are unchanged.
 developer: race45race
 website: https://github.com/race45race/Solo45CK
 dependencies:

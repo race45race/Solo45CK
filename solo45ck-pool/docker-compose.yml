@@ -8,7 +8,7 @@ services:
       APP_PORT: 8080
 
   app:
-    image: ghcr.io/race45race/solo45ck:0.1.5@sha256:f77fb21378b3aedfb06b496ad9327fb0a0dd94fc6fd5799652bea1537334c221
+    image: ghcr.io/race45race/solo45ck:0.1.7@sha256:9e464d9fe4981fd0dde17fb632398111861769ae4bd306a64b9e02b2643b9077
     restart: on-failure
     stop_grace_period: 30s
     init: true
