@@ -6,11 +6,11 @@ A block your miner finds is paid to the Bitcoin address in the miner username. T
 
 CKPool is started with `-B` (solo mode). Stratum is V1 on port **3345**, with version rolling mask `1fffe000` (Braiins OS and Bitaxe). New blocks come from your node's ZMQ hashblock signal, and CKPool falls back to `getblocktemplate` polling if ZMQ is quiet. A found block is submitted by CKPool; it retries while the node is down and keeps `block-<height>-<hash>.hex` under the app data.
 
-Pinned CKPool commit: `bb7991c6c0a6dd4862f6ca1109586a6778899ce5` (GPLv3, Con Kolivas). The only change is that a failed ZMQ connection is retried instead of exiting. New work still comes from your node over `getblocktemplate` while ZMQ is down.
+Pinned CKPool commit: `e5f81d8dca1185176a1a6ef61c30a608e7633ea3` (GPLv3, Con Kolivas). The only change is that a failed ZMQ connection is retried instead of exiting. New work still comes from your node over `getblocktemplate` while ZMQ is down.
 
 ## Try it on Umbrel
 
-1. Wait until the **image** workflow on this repo is green. That publishes `ghcr.io/race45race/solo45ck:0.1.3` for amd64 and arm64.
+1. Wait until the **image** workflow on this repo is green. That publishes `ghcr.io/race45race/solo45ck:0.1.5` for amd64 and arm64.
 2. If Umbrel cannot pull the image, open this repo's **Packages**, open `solo45ck`, and set the package visibility to public. The workflow tries to do that itself.
 3. On Umbrel: **App Store → Community App Stores → Add**. Paste `https://github.com/race45race/Solo45CK`.
 4. Install **Solo45CK**. The Bitcoin app has to be installed. The node has to be synced before shares mean anything.
