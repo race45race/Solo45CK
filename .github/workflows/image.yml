@@ -2,7 +2,7 @@ name: image
 
 on:
   push:
-    branches: [main]
+    branches: [main, test-ckpool-e5f81d8]
   workflow_dispatch:
 
 permissions:
@@ -36,8 +36,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/solo45ck:${{ steps.app.outputs.version }}
-            ghcr.io/${{ github.repository_owner }}/solo45ck:latest
+            ghcr.io/${{ github.repository_owner }}/solo45ck:test-ck-e5f81d8
       - name: Make the package public so Umbrel can pull it
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
