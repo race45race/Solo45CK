@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
-ARG CKPOOL_REF=bb7991c6c0a6dd4862f6ca1109586a6778899ce5
+ARG CKPOOL_REF=e5f81d8dca1185176a1a6ef61c30a608e7633ea3
 RUN git init \
     && git remote add origin https://github.com/ckolivas/ckpool.git \
     && git fetch --depth 1 origin ${CKPOOL_REF} \
