@@ -22,14 +22,24 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: App version
+      # The image tag comes from docker/IMAGE_TAG, not from umbrel-app.yml. A release builds the image first and
+      # then changes the app version and the digest pin in ONE commit, so umbrelOS never sees a new version that
+      # still points at the old image. A tag that already exists is never rebuilt.
+      - name: Image tag
         id: app
         run: |
-          ver=$(awk '/^version:/ {gsub(/"/,"",$2); print $2; exit}' solo45ck-pool/umbrel-app.yml)
+          ver=$(tr -d ' \n' < docker/IMAGE_TAG)
           test -n "$ver"
           echo "version=$ver" >> "$GITHUB_OUTPUT"
-          echo "Publishing ghcr.io/${{ github.repository_owner }}/solo45ck:$ver"
+          if docker buildx imagetools inspect "ghcr.io/${{ github.repository_owner }}/solo45ck:$ver" > /dev/null 2>&1; then
+            echo "ghcr.io/${{ github.repository_owner }}/solo45ck:$ver already exists, not rebuilding"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Publishing ghcr.io/${{ github.repository_owner }}/solo45ck:$ver"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: docker/build-push-action@v6
+        if: steps.app.outputs.skip == 'false'
         with:
           context: .
           file: docker/Dockerfile

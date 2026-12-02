@@ -10,7 +10,7 @@ Pinned CKPool commit: `e5f81d8dca1185176a1a6ef61c30a608e7633ea3` (GPLv3, Con Kol
 
 ## Try it on Umbrel
 
-1. Wait until the **image** workflow on this repo is green. That publishes `ghcr.io/race45race/solo45ck:0.1.5` for amd64 and arm64.
+1. Wait until the **image** workflow on this repo is green. That publishes `ghcr.io/race45race/solo45ck:<docker/IMAGE_TAG>` for amd64 and arm64.
 2. If Umbrel cannot pull the image, open this repo's **Packages**, open `solo45ck`, and set the package visibility to public. The workflow tries to do that itself.
 3. On Umbrel: **App Store → Community App Stores → Add**. Paste `https://github.com/race45race/Solo45CK`.
 4. Install **Solo45CK**. The Bitcoin app has to be installed. The node has to be synced before shares mean anything.

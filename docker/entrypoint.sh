@@ -120,6 +120,15 @@ if [ "$conf_ok" -ne 0 ]; then
     exit "$conf_ok"
 fi
 
+# Copy CKPool's useful log lines (start, node, ZMQ, blocks, miners joining and leaving, warnings) to the
+# container log, which umbrelOS shows under Troubleshoot. The lines repeated every few seconds (new templates,
+# per-minute stats) stay in /data/logs/ckpool.log only. The dashboard shows those numbers.
+touch /data/logs/ckpool.log /data/logs/ckpool.console
+tail -n 0 -F /data/logs/ckpool.log 2>/dev/null \
+    | grep --line-buffered -v -E 'Stored local workbase|\] Pool:\{|\] User [^ ]+:\{|\] Worker [^ ]+:\{|^$' &
+# ckpool.console repeats the timestamped lines above; from it only the restart markers and untimestamped lines.
+tail -n 0 -F /data/logs/ckpool.console 2>/dev/null | grep --line-buffered -v -E '^\[|^$' &
+
 # A stop from Umbrel should stop CKPool and the dashboard, not leave them behind.
 trap 'if [ -n "${ckpid:-}" ]; then kill "$ckpid" 2>/dev/null || true; fi; kill "$dash" 2>/dev/null || true; exit 0' TERM INT
 ckpid=""
